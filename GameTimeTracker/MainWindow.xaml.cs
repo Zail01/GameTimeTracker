@@ -84,6 +84,14 @@ public partial class MainWindow : Window
         recap.ShowDialog();
     }
 
+    private void About_Click(object sender, RoutedEventArgs e)
+    {
+        var version = GetApplicationVersion();
+        MessageBox.Show(this,
+            $"GameTime Tracker\nVersion {version}\n\nSuivi local du temps de jeu.",
+            "À propos de GameTime Tracker", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void InitializeStartupSetting()
     {
         try
@@ -91,15 +99,23 @@ public partial class MainWindow : Window
             var executablePath = GetCurrentExecutablePath();
             using var key = Registry.CurrentUser.OpenSubKey(StartupRegistrySubKey, writable: false);
             var configuredCommand = key?.GetValue(StartupRegistryValueName) as string;
-            var configuredPath = configuredCommand?.Trim().Trim('"');
-            var isConfigured = !string.IsNullOrWhiteSpace(configuredPath);
+            var isConfigured = !string.IsNullOrWhiteSpace(configuredCommand);
 
-            // Si l'application a été déplacée, retire l'ancien chemin devenu invalide.
-            if (isConfigured && !string.Equals(configuredPath, executablePath, StringComparison.OrdinalIgnoreCase))
+            // Si l'application a été déplacée, conserve l'option et corrige simplement le chemin.
+            if (isConfigured)
             {
-                using var writableKey = Registry.CurrentUser.OpenSubKey(StartupRegistrySubKey, writable: true);
-                writableKey?.DeleteValue(StartupRegistryValueName, throwOnMissingValue: false);
-                isConfigured = false;
+                if (string.IsNullOrWhiteSpace(executablePath) || !File.Exists(executablePath))
+                    throw new InvalidOperationException("Impossible de déterminer le chemin actuel de l'application.");
+
+                var configuredPath = ExtractConfiguredExecutablePath(configuredCommand!);
+                if (!string.Equals(configuredPath, executablePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    using var writableKey = Registry.CurrentUser.CreateSubKey(StartupRegistrySubKey, writable: true);
+                    if (writableKey is null)
+                        throw new InvalidOperationException("Impossible d'accéder au registre Windows.");
+
+                    writableKey.SetValue(StartupRegistryValueName, $"\"{executablePath}\"", RegistryValueKind.String);
+                }
             }
 
             StartupCheckBox.IsChecked = isConfigured;
@@ -157,6 +173,39 @@ public partial class MainWindow : Window
         {
             return null;
         }
+    }
+
+    private static string? ExtractConfiguredExecutablePath(string command)
+    {
+        var trimmed = command.Trim();
+        if (trimmed.StartsWith('"'))
+        {
+            var closingQuote = trimmed.IndexOf('"', 1);
+            return closingQuote > 1 ? trimmed[1..closingQuote] : trimmed.Trim('"');
+        }
+
+        return trimmed;
+    }
+
+    private static string GetApplicationVersion()
+    {
+        try
+        {
+            var versionFile = System.IO.Path.Combine(AppContext.BaseDirectory, "version.txt");
+            if (File.Exists(versionFile))
+            {
+                var versionFromFile = File.ReadAllText(versionFile).Trim().TrimStart('v', 'V');
+                if (!string.IsNullOrWhiteSpace(versionFromFile))
+                    return $"v{versionFromFile}";
+            }
+        }
+        catch
+        {
+            // Fall back to the version embedded in the application assembly.
+        }
+
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+        return version is null ? "inconnue" : $"v{version.Major}.{version.Minor}.{Math.Max(version.Build, 0)}";
     }
 
     private void RefreshRows()

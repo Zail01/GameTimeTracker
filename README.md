@@ -1,6 +1,6 @@
 # GameTime Tracker
 
-Application Windows WPF pour suivre localement le temps passé dans les jeux. Version de développement : **V14.0.0**.
+Application Windows WPF pour suivre localement le temps passé dans les jeux. Version de développement : **V14.0.1**.
 
 ## Fonctionnalités
 
@@ -13,6 +13,7 @@ Application Windows WPF pour suivre localement le temps passé dans les jeux. Ve
 - Statistiques filtrables, historique des sessions et export CSV.
 - Récapitulatif annuel avec classements, série de jours joués et graphique quotidien.
 - Démarrage automatique avec Windows.
+- Bouton « ? » en bas à droite pour afficher la version de l'application.
 - Vérification des mises à jour GitHub par le lanceur, avant l'ouverture de la fenêtre principale. Les mises à jour sont téléchargées, vérifiées par SHA-256 et installées automatiquement au démarrage.
 
 ## Données locales
@@ -25,7 +26,7 @@ Lancer `GameTimeTracker.exe` ou `GameTimeTracker.Launcher.exe`. L'application re
 
 Le lanceur reste séparé de l'exécutable principal afin de pouvoir remplacer celui-ci sans essayer d'écraser un fichier en cours d'utilisation. Les mises à jour utilisent les assets `GameTimeTracker-update.zip` et `GameTimeTracker-update.sha256` publiés dans chaque GitHub Release. Le paquet de mise à jour ne remplace ni le lanceur ni les données utilisateur.
 
-**Important pour la première installation :** la V13.1 ne contient pas encore le lanceur. Il faut installer la V14.0.0 une première fois manuellement (le paquet portable contient les deux exécutables). Les mises à jour suivantes pourront ensuite être automatiques.
+**Important pour la première installation :** la V13.1 ne contient pas encore le lanceur. Il faut installer manuellement une première release contenant les deux exécutables (V14.0.0 ou ultérieure). Les mises à jour suivantes pourront ensuite être automatiques.
 
 ## Compilation sous Windows
 
@@ -43,7 +44,7 @@ Pour publier la première version sans utiliser Git en ligne de commande :
 
 1. Ouvrir l'onglet **Actions** du dépôt.
 2. Sélectionner **Build and publish release**, puis **Run workflow**.
-3. Choisir la branche `main` et saisir le tag `v14.0.0`.
+3. Choisir la branche `main` et saisir le tag `v14.0.1`.
 
 Le workflow crée le tag et la GitHub Release, compile l'application sur Windows, puis publie :
 
