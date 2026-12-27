@@ -197,6 +197,11 @@
         </Grid>
       </TabItem>
     </TabControl>
-    <TextBlock Grid.Row="3" x:Name="DataPathText" Foreground="#A0AEC0" FontSize="11" Margin="0,12,0,0"/>
+    <DockPanel Grid.Row="3" Margin="0,12,0,0" LastChildFill="True">
+      <Button Content="?" DockPanel.Dock="Right" Width="28" Height="28" Padding="0"
+              FontSize="16" FontWeight="Bold" Margin="10,0,0,0" Click="About_Click"
+              ToolTip="Afficher la version de GameTime Tracker"/>
+      <TextBlock x:Name="DataPathText" Foreground="#A0AEC0" FontSize="11" VerticalAlignment="Center"/>
+    </DockPanel>
   </Grid>
 </Window>

@@ -112,7 +112,7 @@ internal static class Program
     private static HttpClient CreateHttpClient(TimeSpan? timeout = null)
     {
         var client = new HttpClient { Timeout = timeout ?? ApiTimeout };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("GameTimeTracker", "14.0"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("GameTimeTracker", "14.0.1"));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         return client;
     }

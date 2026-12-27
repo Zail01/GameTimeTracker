@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "Version à publier (ex. v14.0.0)"
         required: true
-        default: "v14.0.0"
+        default: "v14.0.1"
         type: string
 
 permissions:

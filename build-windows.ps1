@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$version = '14.0.0'
+$version = '14.0.1'
 $project = Join-Path $PSScriptRoot 'GameTimeTracker\GameTimeTracker.csproj'
 $launcherProject = Join-Path $PSScriptRoot 'GameTimeTracker.Launcher\GameTimeTracker.Launcher.csproj'
 $publishDir = Join-Path $PSScriptRoot 'dist'
