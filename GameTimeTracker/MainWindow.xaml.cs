@@ -88,7 +88,7 @@ public partial class MainWindow : Window
     {
         var version = GetApplicationVersion();
         MessageBox.Show(this,
-            $"GameTime Tracker\\nVersion {version}\\n\\nSuivi local du temps de jeu.",
+            $"GameTime Tracker\nVersion {version}\n\nSuivi local du temps de jeu.",
             "À propos de GameTime Tracker", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
                     if (writableKey is null)
                         throw new InvalidOperationException("Impossible d'accéder au registre Windows.");
 
-                    writableKey.SetValue(StartupRegistryValueName, $"\\"{executablePath}\\"", RegistryValueKind.String);
+                    writableKey.SetValue(StartupRegistryValueName, $"\"{executablePath}\"", RegistryValueKind.String);
                 }
             }
 
