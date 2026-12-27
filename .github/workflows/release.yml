@@ -1,0 +1,52 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish application
+        shell: pwsh
+        run: dotnet publish GameTimeTracker/GameTimeTracker.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/app
+
+      - name: Publish launcher
+        shell: pwsh
+        run: dotnet publish GameTimeTracker.Launcher/GameTimeTracker.Launcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/launcher
+
+      - name: Package assets
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          New-Item -ItemType Directory -Force -Path release/portable, release/update | Out-Null
+          Copy-Item publish/app/GameTimeTracker.exe release/portable/
+          Copy-Item publish/launcher/GameTimeTracker.Launcher.exe release/portable/
+          Set-Content -Path release/portable/version.txt -Value $version -Encoding ASCII
+          Copy-Item publish/app/GameTimeTracker.exe release/update/
+          Set-Content -Path release/update/version.txt -Value $version -Encoding ASCII
+          Compress-Archive -Path release/portable/* -DestinationPath "GameTimeTracker-$version-win-x64.zip" -Force
+          Compress-Archive -Path release/update/* -DestinationPath GameTimeTracker-update.zip -Force
+          $hash = (Get-FileHash GameTimeTracker-update.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path GameTimeTracker-update.sha256 -Value "$hash  GameTimeTracker-update.zip" -Encoding ASCII
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME
+          gh release create $version "GameTimeTracker-$($version.TrimStart('v'))-win-x64.zip" GameTimeTracker-update.zip GameTimeTracker-update.sha256 --title "GameTime Tracker $version" --generate-notes

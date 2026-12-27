@@ -4,3 +4,6 @@
 dist/
 *.user
 *.suo
+.launcher-publish/
+release/
+publish/

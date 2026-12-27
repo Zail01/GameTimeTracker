@@ -1,8 +1,11 @@
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
+$version = '14.0.0'
 $project = Join-Path $PSScriptRoot 'GameTimeTracker\GameTimeTracker.csproj'
+$launcherProject = Join-Path $PSScriptRoot 'GameTimeTracker.Launcher\GameTimeTracker.Launcher.csproj'
 $publishDir = Join-Path $PSScriptRoot 'dist'
+$launcherPublishDir = Join-Path $PSScriptRoot '.launcher-publish'
 $sdkDir = Join-Path $env:LOCALAPPDATA 'GameTimeTracker\dotnet-sdk'
 $dotnet = Join-Path $sdkDir 'dotnet.exe'
 
@@ -21,13 +24,25 @@ if (-not (Test-Path $dotnet)) {
 }
 
 if (-not (Test-Path $project)) { throw "Projet introuvable : $project" }
+if (-not (Test-Path $launcherProject)) { throw "Lanceur introuvable : $launcherProject" }
 
-Write-Host 'Compilation et publication autonome pour Windows 64 bits...' -ForegroundColor Yellow
 if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
+if (Test-Path $launcherPublishDir) { Remove-Item $launcherPublishDir -Recurse -Force }
+
+Write-Host 'Compilation de GameTime Tracker...' -ForegroundColor Yellow
 & $dotnet publish $project -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $publishDir
-if ($LASTEXITCODE -ne 0) { throw 'La compilation a échoué. Copie le message d’erreur et transmets-le-moi.' }
+if ($LASTEXITCODE -ne 0) { throw 'La compilation de GameTime Tracker a échoué.' }
+
+Write-Host 'Compilation du lanceur de mises à jour...' -ForegroundColor Yellow
+& $dotnet publish $launcherProject -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $launcherPublishDir
+if ($LASTEXITCODE -ne 0) { throw 'La compilation du lanceur a échoué.' }
+
+Copy-Item (Join-Path $launcherPublishDir 'GameTimeTracker.Launcher.exe') -Destination $publishDir -Force
+Set-Content -Path (Join-Path $publishDir 'version.txt') -Value $version -Encoding ASCII
+Remove-Item $launcherPublishDir -Recurse -Force
 
 Write-Host ''
-Write-Host 'Compilation terminée !' -ForegroundColor Green
+Write-Host "Compilation terminée : GameTime Tracker V$version" -ForegroundColor Green
 Write-Host "Application : $(Join-Path $publishDir 'GameTimeTracker.exe')" -ForegroundColor Green
-Write-Host 'Tu peux maintenant lancer GameTimeTracker.exe.' -ForegroundColor Green
+Write-Host "Lanceur : $(Join-Path $publishDir 'GameTimeTracker.Launcher.exe')" -ForegroundColor Green
+Write-Host 'Tu peux lancer GameTimeTracker.exe : le contrôle de mise à jour sera effectué avant l’ouverture de la fenêtre.' -ForegroundColor Green

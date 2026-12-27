@@ -1,0 +1,36 @@
+name: Build Windows application
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore solution
+        run: dotnet restore GameTimeTracker.sln
+
+      - name: Build solution
+        run: dotnet build GameTimeTracker.sln -c Release --no-restore
+
+      - name: Publish application
+        run: dotnet publish GameTimeTracker/GameTimeTracker.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/app
+
+      - name: Publish launcher
+        run: dotnet publish GameTimeTracker.Launcher/GameTimeTracker.Launcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/launcher
