@@ -13,6 +13,7 @@ Application Windows WPF pour suivre localement le temps passé dans les jeux. Ve
 - Statistiques filtrables, historique des sessions et export CSV.
 - Récapitulatif annuel avec classements, série de jours joués et graphique quotidien.
 - Démarrage automatique avec Windows.
+- Bouton « ? » en bas à droite pour afficher la version de l'application.
 - Vérification des mises à jour GitHub par le lanceur, avant l'ouverture de la fenêtre principale. Les mises à jour sont téléchargées, vérifiées par SHA-256 et installées automatiquement au démarrage.
 
 ## Données locales
