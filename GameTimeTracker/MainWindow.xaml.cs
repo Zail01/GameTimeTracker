@@ -191,7 +191,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var versionFile = Path.Combine(AppContext.BaseDirectory, "version.txt");
+            var versionFile = System.IO.Path.Combine(AppContext.BaseDirectory, "version.txt");
             if (File.Exists(versionFile))
             {
                 var versionFromFile = File.ReadAllText(versionFile).Trim().TrimStart('v', 'V');
