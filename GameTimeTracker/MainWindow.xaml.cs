@@ -130,7 +130,7 @@ public partial class MainWindow : Window
 
                 using var key = Registry.CurrentUser.CreateSubKey(StartupRegistrySubKey, writable: true);
                 if (key is null) throw new InvalidOperationException("Impossible d'accéder au registre Windows.");
-                key.SetValue(StartupRegistryValueName, $""{executablePath}"", RegistryValueKind.String);
+                key.SetValue(StartupRegistryValueName, $"\"{executablePath}\"", RegistryValueKind.String);
             }
             else
             {
