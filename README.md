@@ -39,11 +39,19 @@ Le script installe le SDK .NET 10 dans le profil utilisateur s'il est absent, pu
 
 ## Publication des releases
 
-Pousser un tag Git `v*` déclenche le workflow `.github/workflows/release.yml`. Il compile l'application sur Windows, puis publie :
+Pour publier la première version sans utiliser Git en ligne de commande :
 
-- un paquet portable contenant l'application, le lanceur et `version.txt` pour une installation initiale ;
+1. Ouvrir l'onglet **Actions** du dépôt.
+2. Sélectionner **Build and publish release**, puis **Run workflow**.
+3. Choisir la branche `main` et saisir le tag `v14.0.0`.
+
+Le workflow crée le tag et la GitHub Release, compile l'application sur Windows, puis publie :
+
+- un paquet portable contenant l'application, le lanceur et `version.txt` pour l'installation initiale ;
 - le paquet `GameTimeTracker-update.zip` pour les mises à jour ;
 - son fichier de somme de contrôle `GameTimeTracker-update.sha256`.
+
+Pour les versions suivantes, pousser un tag Git `v*` déclenche automatiquement le même workflow.
 
 ## Licence
 
