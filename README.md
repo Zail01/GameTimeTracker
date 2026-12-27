@@ -1,6 +1,6 @@
 # GameTime Tracker
 
-Application Windows WPF pour suivre localement le temps passé dans les jeux. Version source importée : **V13.1**.
+Application Windows WPF pour suivre localement le temps passé dans les jeux. Version de développement : **V14.0.0**.
 
 ## Fonctionnalités
 
@@ -12,26 +12,39 @@ Application Windows WPF pour suivre localement le temps passé dans les jeux. Ve
 - Onglet « Jeux suivis » limité aux jeux joués aujourd'hui, avec temps de jeu calculé sur la journée locale et découpage des sessions à minuit.
 - Statistiques filtrables, historique des sessions et export CSV.
 - Récapitulatif annuel avec classements, série de jours joués et graphique quotidien.
-- Démarrage automatique avec Windows, configurable depuis l'application.
+- Démarrage automatique avec Windows.
+- Vérification des mises à jour GitHub par le lanceur, avant l'ouverture de la fenêtre principale. Les mises à jour sont téléchargées, vérifiées par SHA-256 et installées automatiquement au démarrage.
 
 ## Données locales
 
-Les données sont stockées dans `%LOCALAPPDATA%\\GameTimeTracker\\gametime.json`. Le fichier contient les jeux, leurs cumuls, les sessions, les sessions actives et les processus ignorés. Il ne doit pas être supprimé lors d'une mise à jour.
+Les données sont stockées dans `%LOCALAPPDATA%\GameTimeTracker\gametime.json`. Le fichier contient les jeux, leurs cumuls, les sessions, les sessions actives et les processus ignorés. Il ne doit pas être supprimé lors d'une mise à jour. Le journal du lanceur est écrit dans `%LOCALAPPDATA%\GameTimeTracker\updater.log`.
+
+## Lancement et mises à jour
+
+Lancer `GameTimeTracker.exe` ou `GameTimeTracker.Launcher.exe`. L'application redirige les lancements directs vers le lanceur, qui vérifie la dernière release de `Zail01/GameTimeTracker` avant de démarrer la fenêtre. Si GitHub est inaccessible, si aucune release n'est disponible ou si le téléchargement échoue, la version locale est lancée sans modification.
+
+Le lanceur reste séparé de l'exécutable principal afin de pouvoir remplacer celui-ci sans essayer d'écraser un fichier en cours d'utilisation. Les mises à jour utilisent les assets `GameTimeTracker-update.zip` et `GameTimeTracker-update.sha256` publiés dans chaque GitHub Release. Le paquet de mise à jour ne remplace ni le lanceur ni les données utilisateur.
+
+**Important pour la première installation :** la V13.1 ne contient pas encore le lanceur. Il faut installer la V14.0.0 une première fois manuellement (le paquet portable contient les deux exécutables). Les mises à jour suivantes pourront ensuite être automatiques.
 
 ## Compilation sous Windows
 
 Lancer depuis PowerShell à la racine du dépôt :
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\\build-windows.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\build-windows.ps1"
 ```
 
-Le script installe le SDK .NET 10 dans le profil utilisateur s'il est absent, puis publie une application autonome x64 dans le dossier `dist`.
+Le script installe le SDK .NET 10 dans le profil utilisateur s'il est absent, puis publie l'application et le lanceur autonomes x64 dans le dossier `dist`.
+
+## Publication des releases
+
+Pousser un tag Git `v*` déclenche le workflow `.github/workflows/release.yml`. Il compile l'application sur Windows, puis publie :
+
+- un paquet portable contenant l'application, le lanceur et `version.txt` pour une installation initiale ;
+- le paquet `GameTimeTracker-update.zip` pour les mises à jour ;
+- son fichier de somme de contrôle `GameTimeTracker-update.sha256`.
 
 ## Licence
 
 Ce projet est distribué sous licence MIT. Voir `LICENSE`.
-
-## État de la mise à jour automatique
-
-La base V13.1 ne contient pas encore le système d'auto-mise à jour. Celui-ci est prévu pour une version ultérieure et devra vérifier les releases GitHub au démarrage, télécharger et vérifier le paquet, appliquer la mise à jour via un processus auxiliaire, puis relancer l'application. En cas d'échec réseau ou d'installation, la version existante devra rester utilisable.
