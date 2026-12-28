@@ -26,16 +26,12 @@
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
         <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
       <StackPanel Grid.Column="0">
         <TextBlock Text="GameTime Tracker" FontSize="28" FontWeight="Bold"/>
         <TextBlock Text="Suivi local du temps de jeu" Foreground="#A0AEC0" Margin="0,4,0,0"/>
       </StackPanel>
-      <Button x:Name="AnnualRecapButton" Grid.Column="1" Content="Voir mon récap de l'année" Click="AnnualRecap_Click"
-              VerticalAlignment="Center" Margin="8,0,14,0" Padding="12,8" Visibility="Collapsed"
-              FontWeight="SemiBold" ToolTip="Ouvrir le récapitulatif annuel de tes sessions de jeu."/>
-      <CheckBox x:Name="StartupCheckBox" Grid.Column="2" Content="Démarrer avec Windows"
+      <CheckBox x:Name="StartupCheckBox" Grid.Column="1" Content="Démarrer avec Windows"
                 VerticalAlignment="Center" Margin="12,0,4,0" Foreground="#F3F4F6"
                 ToolTip="Lancer GameTime Tracker automatiquement à l'ouverture de ta session Windows."
                 Checked="StartupCheckBox_Changed" Unchecked="StartupCheckBox_Changed"/>
@@ -48,7 +44,7 @@
         <Grid>
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
           <DockPanel Grid.Row="0" Margin="0,0,0,8" LastChildFill="False">
-            <TextBlock Text="Seuls les jeux lancés aujourd’hui sont affichés. Les statistiques et le temps cumulé restent conservés."
+            <TextBlock x:Name="TodayTotalText" Text="Temps joué aujourd'hui : 0 min"
                        Foreground="#A0AEC0" VerticalAlignment="Center" Margin="8,0,0,0"/>
             <Button Content="+ Ajouter un jeu" Click="AddGame_Click" DockPanel.Dock="Right"
                     Padding="12,7" Margin="0,0,4,0" FontWeight="SemiBold"/>
