@@ -55,11 +55,6 @@ public partial class MainWindow : Window
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         InitializeStartupSetting();
-        if (DateTime.Today.Month == 12)
-        {
-            AnnualRecapButton.Content = $"Voir mon récap de l'année {DateTime.Today.Year}";
-            AnnualRecapButton.Visibility = Visibility.Visible;
-        }
         try
         {
             _monitor = new ProcessMonitor(_storage, new GameDetector());
@@ -68,7 +63,6 @@ public partial class MainWindow : Window
             RefreshRows();
             SetDefaultStatsPeriod();
             RefreshStats();
-            StatusText.Text = "Surveillance active. Les processus détectés dans les bibliothèques de jeux sont suivis automatiquement.";
         }
         catch (Exception ex)
         {
@@ -249,6 +243,8 @@ public partial class MainWindow : Window
                          .OrderByDescending(game => todaySecondsByGame[game.Id]))
                 _rows.Add(new GameRow(game, todaySecondsByGame[game.Id]));
 
+            TodayTotalText.Text = $"Temps joué aujourd'hui : {FormatDuration(todaySecondsByGame.Values.Sum())}";
+
             _ignoredRows.Clear();
             foreach (var ignored in _monitor.Data.IgnoredProcesses.OrderBy(x => x.ExecutableName))
                 _ignoredRows.Add(new IgnoredRow(ignored));
@@ -267,23 +263,7 @@ public partial class MainWindow : Window
     private void RefreshStatus()
     {
         if (_monitor is null || StatusText is null) return;
-        var activeSessions = _monitor.Data.ActiveSessions
-            .OrderBy(session => session.StartedAt)
-            .Select(session =>
-            {
-                var name = _monitor.Data.Games.FirstOrDefault(game => game.Id == session.GameId)?.Name
-                    ?? System.IO.Path.GetFileNameWithoutExtension(session.ExecutablePath);
-                var minutes = Math.Max(0, (long)Math.Floor((DateTimeOffset.Now - session.StartedAt).TotalMinutes));
-                return $"{name} ({minutes} min)";
-            })
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .ToList();
-
-        StatusText.Text = activeSessions.Count == 0
-            ? $"Surveillance active. Aucun jeu suivi actuellement. {_rows.Count} jeu(x) dans la bibliothèque."
-            : activeSessions.Count == 1
-                ? $"Surveillance active. Jeu en cours : {activeSessions[0]}."
-                : $"Surveillance active. Jeux en cours : {string.Join(", ", activeSessions)}.";
+        StatusText.Text = $"Surveillance active. {_rows.Count} jeu(x) joués aujourd'hui.";
     }
 
     private void SetDefaultStatsPeriod()
