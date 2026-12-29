@@ -263,7 +263,28 @@ public partial class MainWindow : Window
     private void RefreshStatus()
     {
         if (_monitor is null || StatusText is null) return;
-        StatusText.Text = $"Surveillance active. {_rows.Count} jeu(x) joués aujourd'hui.";
+
+        var activeSessions = _monitor.Data.ActiveSessions
+            .OrderBy(session => session.StartedAt)
+            .Select(session =>
+            {
+                var name = _monitor.Data.Games.FirstOrDefault(game => game.Id == session.GameId)?.Name
+                    ?? System.IO.Path.GetFileNameWithoutExtension(session.ExecutablePath);
+                var minutes = Math.Max(0, (long)Math.Floor((DateTimeOffset.Now - session.StartedAt).TotalMinutes));
+                return $"{name} ({minutes} min)";
+            })
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToList();
+
+        var status = $"Surveillance active. {_rows.Count} jeu(x) joués aujourd'hui.";
+        if (activeSessions.Count == 1)
+            status += $" Jeu en cours : {activeSessions[0]}.";
+        else if (activeSessions.Count > 1)
+            status += $" Jeux en cours : {string.Join(", ", activeSessions)}.";
+        else
+            status += " Aucun jeu en cours actuellement.";
+
+        StatusText.Text = status;
     }
 
     private void SetDefaultStatsPeriod()
