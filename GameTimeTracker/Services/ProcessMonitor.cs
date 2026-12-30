@@ -11,6 +11,7 @@ public sealed class ProcessMonitor : IAsyncDisposable
     private readonly JsonStorage _storage;
     private readonly GameDetector _detector;
     private readonly TimeSpan _pollInterval = TimeSpan.FromSeconds(2);
+    private readonly TimeSpan _missingProcessGracePeriod = TimeSpan.FromSeconds(6);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _cts;
     private Task? _loop;
@@ -111,11 +112,11 @@ public sealed class ProcessMonitor : IAsyncDisposable
                 {
                     // Un scan peut manquer temporairement un processus (accès refusé,
                     // fermeture pendant l'énumération, charge système). On conserve la
-                    // session pendant une courte fenêtre et on ne clôture qu'après
+                    // session pendant une fenêtre de 6 secondes et on ne clôture qu'après
                     // confirmation de l'absence. Si le même processus revient, le temps
                     // écoulé depuis le dernier scan valide sera récupéré.
                     session.MissingSince ??= now;
-                    if (now - session.MissingSince.Value > TimeSpan.FromSeconds(12))
+                    if (now - session.MissingSince.Value >= _missingProcessGracePeriod)
                     {
                         // MissingSince est la première observation de l'absence après
                         // disparition. On l'utilise comme estimation de l'heure de fin.
