@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Version à publier (ex. v14.0.3)"
+        description: "Version à publier (ex. v14.0.4)"
         required: true
-        default: "v14.0.3"
+        default: "v14.0.4"
         type: string
 
 permissions:

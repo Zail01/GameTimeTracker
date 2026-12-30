@@ -2,9 +2,9 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Version>14.0.3</Version>
-    <AssemblyVersion>14.0.3.0</AssemblyVersion>
-    <FileVersion>14.0.3.0</FileVersion>
+    <Version>14.0.4</Version>
+    <AssemblyVersion>14.0.4.0</AssemblyVersion>
+    <FileVersion>14.0.4.0</FileVersion>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Nullable>enable</Nullable>

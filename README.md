@@ -1,6 +1,6 @@
 # GameTime Tracker
 
-Application Windows WPF pour suivre localement le temps passé dans les jeux. Version de développement : **V14.0.2**.
+Application Windows WPF pour suivre localement le temps passé dans les jeux. Version de développement : **V14.0.4**.
 
 ## Fonctionnalités
 
@@ -44,7 +44,7 @@ Pour publier la première version sans utiliser Git en ligne de commande :
 
 1. Ouvrir l'onglet **Actions** du dépôt.
 2. Sélectionner **Build and publish release**, puis **Run workflow**.
-3. Choisir la branche `main` et saisir le tag `v14.0.2`.
+3. Choisir la branche `main` et saisir le tag `v14.0.4`.
 
 Le workflow crée le tag et la GitHub Release, compile l'application sur Windows, puis publie :
 
